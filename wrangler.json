@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "019cc4a7-d09b-7436-9c7f-eb08b39df2da",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2025-06-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true,
+  "assets": {
+    "not_found_handling": "single-page-application"
+  },
+  "vars": {
+    "GOOGLE_SHEETS_WEBHOOK_URL": "https://script.google.com/macros/s/AKfycbzakBKVN3QeUjxyyGAMhnEU0ay2lqtHDCilHNgsaNwX0gDwEvj0mdDmS80_2WADmlQixg/exec"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "019cc4a7-d09b-7436-9c7f-eb08b39df2da",
+      "database_id": "019cc4a7-d09b-7436-9c7f-eb08b39df2da"
+    }
+  ],
+	  "r2_buckets": [
+	    {
+	      "binding": "R2_BUCKET",
+	      "bucket_name": "019cc4a7-d09b-7436-9c7f-eb08b39df2da"
+	    }
+	  ],
+	  "services": [
+	    {
+	      "binding": "EMAILS",
+	      "service": "emails-service",
+	      "entrypoint": "EmailService",
+	      "props": {
+	        "appId": "019cc4a7-d09b-7436-9c7f-eb08b39df2da"
+	      }
+	    }
+	  ]
+	}
