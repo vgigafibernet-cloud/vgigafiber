@@ -20,7 +20,6 @@ import { Textarea } from "@/react-app/components/ui/textarea";
 import Navbar from "@/react-app/components/Navbar";
 import Footer from "@/react-app/components/Footer";
 import { companyInfo } from "@/data/plans";
-import { submitToFormspree } from "@/react-app/lib/formspree";
 
 const complaintTypes = [
   { id: "connection", label: "Connection Issue", icon: Wifi, color: "from-red-500 to-orange-500" },
@@ -62,15 +61,25 @@ export default function SupportPage() {
     setError("");
 
     try {
-      await submitToFormspree("support", {
-        form_type: "Support / Complaint",
-        name: formData.name,
-        mobile_number: formData.mobileNumber,
-        customer_id: formData.customerId,
-        complaint_type: formData.complaintType,
-        subject: formData.subject,
-        description: formData.description,
-      });
+
+      const whatsappNumber = "919948046456";
+      const lines = [
+        "New Support/Complaint Ticket",
+        `Name: ${formData.name}`,
+        `Mobile: ${formData.mobileNumber}`,
+        formData.customerId ? `Customer ID: ${formData.customerId}` : "",
+        `Issue Type: ${formData.complaintType}`,
+        `Subject: ${formData.subject}`,
+        "",
+        "Description:",
+        formData.description,
+      ].filter(Boolean);
+
+      const text = encodeURIComponent(lines.join("\n"));
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${text}`;
+
+      window.open(whatsappUrl, "_blank");
+
       setSubmitted(true);
     } catch (err) {
       console.error(err);

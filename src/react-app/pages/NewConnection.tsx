@@ -19,7 +19,6 @@ import { Textarea } from "@/react-app/components/ui/textarea";
 import Navbar from "@/react-app/components/Navbar";
 import Footer from "@/react-app/components/Footer";
 import { servicePlans } from "@/data/plans";
-import { submitToFormspree } from "@/react-app/lib/formspree";
 
 interface FormData {
   fullName: string;
@@ -121,20 +120,24 @@ export default function NewConnectionPage() {
     setError("");
 
     try {
-      await submitToFormspree("newConnection", {
-        form_type: "New Connection",
-        full_name: formData.fullName,
-        mobile_number: formData.mobileNumber,
-        email: formData.email,
-        address: formData.address,
-        city: formData.city,
-        state: formData.state,
-        pincode: formData.pincode,
-        selected_plan: formData.selectedPlan,
-        latitude: formData.latitude,
-        longitude: formData.longitude,
-        notes: formData.notes,
-      });
+
+      const whatsappNumber = "919948046456";
+      const lines = [
+        "New Connection Request",
+        `Name: ${formData.fullName}`,
+        `Mobile: ${formData.mobileNumber}`,
+        formData.email ? `Email: ${formData.email}` : "",
+        `Address: ${formData.address}, ${formData.city}, ${formData.state} - ${formData.pincode}`,
+        formData.selectedPlan ? `Plan: ${formData.selectedPlan}` : "",
+        formData.latitude ? `Location: https://maps.google.com/?q=${formData.latitude},${formData.longitude}` : "",
+        formData.notes ? `Notes: ${formData.notes}` : "",
+      ].filter(Boolean);
+
+      const text = encodeURIComponent(lines.join("\n"));
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${text}`;
+
+      window.open(whatsappUrl, "_blank");
+
       setSubmitted(true);
     } catch (err) {
       console.error(err);

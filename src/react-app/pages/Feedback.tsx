@@ -7,7 +7,6 @@ import { Label } from "@/react-app/components/ui/label";
 import { Textarea } from "@/react-app/components/ui/textarea";
 import Navbar from "@/react-app/components/Navbar";
 import Footer from "@/react-app/components/Footer";
-import { submitToFormspree } from "@/react-app/lib/formspree";
 
 export default function FeedbackPage() {
   const [formData, setFormData] = useState({
@@ -41,18 +40,28 @@ export default function FeedbackPage() {
     setError("");
 
     try {
-      await submitToFormspree("feedback", {
-        form_type: "Feedback",
-        name: formData.name,
-        mobile_number: formData.mobileNumber,
-        email: formData.email,
-        rating: formData.rating,
-        message: formData.message,
-      });
+      const whatsappNumber = "919948046456";
+      const lines = [
+        "New Feedback Submission",
+        "",
+        `Name: ${formData.name}`,
+        `Mobile: ${formData.mobileNumber}`,
+        formData.email ? `Email: ${formData.email}` : "",
+        formData.rating ? `Rating: ${formData.rating} / 5` : "",
+        "",
+        "Message:",
+        formData.message,
+      ].filter(Boolean);
+
+      const text = encodeURIComponent(lines.join("\n"));
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${text}`;
+
+      window.open(whatsappUrl, "_blank");
+
       setSubmitted(true);
     } catch (err) {
       console.error(err);
-      setError("Failed to submit your feedback. Please try again.");
+      setError("Failed to process your request. Please try again or contact us directly.");
     } finally {
       setSubmitting(false);
     }

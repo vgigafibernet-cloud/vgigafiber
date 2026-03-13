@@ -3,43 +3,6 @@ import type { Env } from "../../worker-configuration";
 
 const app = new Hono<{ Bindings: Env }>();
 
-async function sendToGoogleSheets(
-  webhookUrl: string | undefined,
-  formType: string,
-  data: Record<string, any>
-) {
-  if (!webhookUrl) {
-    console.warn("Google Sheets Webhook URL is not configured.");
-    return;
-  }
-
-  try {
-    // Apps Script `doPost(e)` commonly reads from `e.parameter`, which comes from
-    // form-encoded bodies (or multipart FormData). We'll send FormData so it works
-    // even if your script does not parse JSON.
-    const form = new FormData();
-    form.append("form_type", formType);
-
-    Object.entries(data).forEach(([k, v]) => {
-      if (v === undefined || v === null) return;
-      form.append(k, String(v));
-    });
-
-    const response = await fetch(webhookUrl, {
-      method: "POST",
-      body: form,
-    });
-
-    if (!response.ok) {
-      console.error(`Failed to send data to Google Sheets: ${response.statusText}`);
-    } else {
-      console.log(`Successfully sent ${formType} data to Google Sheets.`);
-    }
-  } catch (error) {
-    console.error("Error sending data to Google Sheets:", error);
-  }
-}
-
 // Submit new connection request
 app.post("/api/connection-requests", async (c) => {
   const body = await c.req.json();
@@ -81,11 +44,6 @@ app.post("/api/connection-requests", async (c) => {
     )
     .run();
 
-  // Send to Google Sheets
-  c.executionCtx.waitUntil(
-    sendToGoogleSheets(c.env.GOOGLE_SHEETS_WEBHOOK_URL, "new_connection", body)
-  );
-
   return c.json({ success: true, id: result.meta.last_row_id });
 });
 
@@ -104,11 +62,6 @@ app.post("/api/feedback", async (c) => {
   )
     .bind(name, mobile_number, email || null, rating || null, message)
     .run();
-
-  // Send to Google Sheets
-  c.executionCtx.waitUntil(
-    sendToGoogleSheets(c.env.GOOGLE_SHEETS_WEBHOOK_URL, "feedback", body)
-  );
 
   return c.json({ success: true, id: result.meta.last_row_id });
 });
@@ -135,11 +88,6 @@ app.post("/api/complaints", async (c) => {
       description
     )
     .run();
-
-  // Send to Google Sheets
-  c.executionCtx.waitUntil(
-    sendToGoogleSheets(c.env.GOOGLE_SHEETS_WEBHOOK_URL, "support_complaint", body)
-  );
 
   return c.json({ success: true, id: result.meta.last_row_id });
 });
